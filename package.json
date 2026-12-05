@@ -1,6 +1,6 @@
 {
   "name": "@joey-d/medusa-myparcel",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "A starter for Medusa plugins.",
   "author": "Medusa (https://medusajs.com)",
   "license": "MIT",
@@ -33,7 +33,8 @@
     "dev": "medusa plugin:develop",
     "prepublishOnly": "medusa plugin:build",
     "postinstall": "node scripts/patch-buffer-equal-constant-time.js",
-    "test": "ts-node scripts/test-free-shipping.ts"
+    "test": "ts-node scripts/test-free-shipping.ts",
+    "test:unit": "node --no-warnings --test test/*.test.ts"
   },
   "dependencies": {
     "@myparcel/constants": "^2.6.0",

@@ -551,7 +551,7 @@ export default class MyParcelModuleService extends MedusaService({
     }
 
     const cc = address.country_code.toUpperCase()
-    const { street, number, suffix } = parseStreet(address.address_1, address.address_2)
+    const { street, number, suffix, box } = parseStreet(address.address_1, address.address_2)
 
     if (["NL", "BE"].includes(cc) && !number) {
       throw new Error("House number is required for NL/BE shipments")
@@ -567,6 +567,7 @@ export default class MyParcelModuleService extends MedusaService({
         street: street || address.address_1,
         number: number ? String(number) : undefined,
         number_suffix: suffix || undefined,
+        box_number: box || undefined,
         region: address.province || undefined,
         email: order.email || undefined,
         phone: address.phone || undefined,
