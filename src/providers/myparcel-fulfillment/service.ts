@@ -235,10 +235,14 @@ export class MyParcelFulfillmentService extends AbstractFulfillmentProviderServi
       throw new Error("Shipping address is required to select MyParcel delivery options")
     }
 
+    // Only check that a house number is present. Splitting street and number
+    // happens when the label is created (MyParcelService), which reports an
+    // address it cannot split; failing here instead blocked checkout for
+    // valid addresses such as "Meir 50, 2de verdiep".
     const cc = String(address.country_code).toUpperCase()
     if (cc === "NL" || cc === "BE") {
-      const { street, number } = parseStreet(address.address_1, address.address_2)
-      if (!street || !number) {
+      const street = `${address.address_1 ?? ""} ${address.address_2 ?? ""}`
+      if (!/\d/.test(street)) {
         throw new Error("House number is required for NL/BE shipping addresses")
       }
     }
