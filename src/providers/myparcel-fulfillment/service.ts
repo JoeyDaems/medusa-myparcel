@@ -1,12 +1,7 @@
 import { AbstractFulfillmentProviderService } from "@medusajs/framework/utils"
 import type { Logger } from "@medusajs/framework/types"
-import { parseStreet } from "../../modules/myparcel/utils/address"
 import {
-  fetchDeliveryOptions,
-  fetchPickupLocations,
   normalizeDeliveryType,
-  resolveDeliveryPrice,
-  resolvePickupPrice,
   type DeliverySelection,
 } from "../../modules/myparcel/utils/delivery-options"
 import { DEFAULT_FREE_SHIPPING_THRESHOLDS } from "../../modules/myparcel/constants"
@@ -250,6 +245,11 @@ export class MyParcelFulfillmentService extends AbstractFulfillmentProviderServi
     return data
   }
 
+  /**
+   * The price comes from the shipping option's own settings only. MyParcel's
+   * delivery options carry no prices, and this runs on every cart change, so it
+   * must never wait for an outside service.
+   */
   async calculatePrice(optionData: Record<string, unknown>, data: Record<string, unknown>, context: any) {
     const selection = resolveSelection(data)
     const basePrices = (optionData?.fallback_prices || optionData?.fallbackPrices) as
@@ -285,52 +285,6 @@ export class MyParcelFulfillmentService extends AbstractFulfillmentProviderServi
         calculated_amount: 0,
         is_calculated_price_tax_inclusive: isTaxInclusive,
       }
-    }
-
-    const address = context?.shipping_address
-    if (!address?.postal_code || !address?.country_code) {
-      return {
-        calculated_amount: centsToMajor(baseCents),
-        is_calculated_price_tax_inclusive: isTaxInclusive,
-      }
-    }
-
-    if (!selection) {
-      return {
-        calculated_amount: centsToMajor(baseCents),
-        is_calculated_price_tax_inclusive: isTaxInclusive,
-      }
-    }
-
-    const { street, number } = parseStreet(address.address_1, address.address_2)
-    const params = {
-      carrier,
-      cc: String(address.country_code).toUpperCase(),
-      postal_code: address.postal_code,
-      city: address.city || undefined,
-      street: street || undefined,
-      number: number || undefined,
-    }
-
-    try {
-      const [deliveryResponse, pickupResponse] = await Promise.all([
-        fetchDeliveryOptions(params),
-        fetchPickupLocations(params),
-      ])
-
-      const surcharge = selection.is_pickup
-        ? resolvePickupPrice(selection, pickupResponse.pickup_locations)
-        : resolveDeliveryPrice(selection, deliveryResponse.deliveries)
-
-      if (surcharge && typeof surcharge.amount === "number") {
-        const surchargeCents = toCents(surcharge.amount)
-        return {
-          calculated_amount: centsToMajor(baseCents + surchargeCents),
-          is_calculated_price_tax_inclusive: isTaxInclusive,
-        }
-      }
-    } catch (error) {
-      this.logger_.warn(`MyParcel price calculation failed: ${String(error)}`)
     }
 
     return {

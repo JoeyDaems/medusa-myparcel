@@ -244,7 +244,7 @@ const MyParcelSetupPage = () => {
 
             <Input value={name} onChange={(event) => setName(event.target.value)} />
             <Text size="small" className="text-ui-fg-subtle">
-              Base prices are in cents. SendMyParcel surcharges are added on top during checkout.
+              Base prices are in cents.
             </Text>
 
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
