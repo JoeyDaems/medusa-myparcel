@@ -53,6 +53,37 @@ const run = async () => {
     }
   )
   assertEqual("items total threshold price", priceFromItems.calculated_amount, 0)
+
+  // Pricing a chosen delivery option must not call MyParcel: it runs on every
+  // cart change and used to hold up checkout for seconds.
+  globalThis.fetch = (() => {
+    throw new Error("calculatePrice made a network request")
+  }) as typeof fetch
+  const pickupOption = {
+    fallback_prices: { standard: 500 },
+    fallback_prices_by_carrier: { bpost: { standard: 650, pickup: 450 } },
+  }
+  const fullAddress = {
+    shipping_address: {
+      country_code: "be",
+      postal_code: "3600",
+      city: "Genk",
+      address_1: "Teststraat 1",
+    },
+    item_total: 20,
+  }
+  const pickup = await service.calculatePrice(
+    pickupOption,
+    { myparcel: { carrier: "bpost", is_pickup: true, delivery_type: "pickup" } },
+    fullAddress
+  )
+  assertEqual("pickup price", pickup.calculated_amount, 4.5)
+  const home = await service.calculatePrice(
+    pickupOption,
+    { myparcel: { carrier: "bpost", delivery_type: "standard" } },
+    fullAddress
+  )
+  assertEqual("home delivery price", home.calculated_amount, 6.5)
 }
 
 run()

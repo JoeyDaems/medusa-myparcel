@@ -6,7 +6,7 @@ Medusa v2 plugin that integrates MyParcel (SendMyParcel.be) delivery options, pr
 
 ## Features
 - MyParcel delivery options and pickup locations endpoint for storefront checkout.
-- Fulfillment provider that calculates prices using MyParcel surcharges plus optional base prices.
+- Fulfillment provider that calculates prices from the base prices and free-shipping thresholds you configure.
 - Admin UI to configure settings, create shipping options, list consignments, and manage shipments on orders.
 - Consignment and settings storage with encrypted API keys.
 
@@ -69,7 +69,7 @@ MYPARCEL_API_BASE_URL=https://api.sendmyparcel.be
 ## Admin setup
 
 - Configure the API key and defaults in Admin -> Settings -> MyParcel.
-- Create a MyParcel shipping option in Admin -> MyParcel -> Setup. Base prices are in cents and MyParcel surcharges are added at checkout.
+- Create a MyParcel shipping option in Admin -> MyParcel -> Setup. Base prices are in cents.
 - Use the order widget to export shipments, register labels, refresh track and trace, and email return labels.
 
 ## Storefront integration
